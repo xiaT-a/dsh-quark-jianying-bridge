@@ -40,7 +40,55 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 > Agent 在提交剪映前会**逐字请你确认创作简报**，在导出前会请你确认导出，
 > 回传夸克前会确认目标目录。这些确认请直接回复"确认"或修改意见。
 
-## 2. 首次使用检查
+## 2. 双方对接能力
+
+插件本身不实现网盘或剪辑算法，而是把**夸克网盘官方 Skill/CLI** 与
+**剪映官方 MCP（`@capcut/jianying-mcp`）** 的一部分能力经 `qj-worker` 暴露给 DSH。
+
+### 2.1 夸克网盘侧（官方 CLI，7 个命令白名单）
+
+| 官方命令 | 通过哪些工具调用 | 对接能力 |
+|---|---|---|
+| `get-user-info` | `qj_status`、`qj_preflight`、`qj_quark` | 查询节点上已授权的夸克账号 |
+| `search` | `qj_quark` | 按关键词检索文件，返回预览表格与完整 artifact 清单 |
+| `browse` | `qj_quark` | 按目录 FID 浏览全部文件（`--all`） |
+| `download` | `qj_quark`、`qj_download`、`qj_wait_download` | 按 FID 下载到节点本地；支持 `--output-dir`、`download resume`、后台批次（百分比 / 速度 / ETA）与逐文件重试 |
+| `create-folder` | `qj_preflight`、`qj_quark` | 创建回传目录（默认「剪映AI成片」） |
+| `upload` | `qj_publish`、`qj_quark` | 把节点本地成片上传到指定目录（`--parent-fid`）；失败时查 `upload list` 并按 `record-id` 续传（最多 3 轮） |
+| `share` | `qj_quark` | 为已回传文件创建分享链接 |
+
+> 只开放这 7 个命令；官方 Skill 的相册整理、批量重命名、AI 总结 / 问答等未接入。
+> 下载与上传都在 Windows 节点本地执行，控制器不持有夸克账号凭据、不落素材。
+
+### 2.2 剪映侧（官方 MCP，27 个工具白名单）
+
+| 能力分组 | 官方 MCP 工具 | 通过哪些工具调用 | 说明 |
+|---|---|---|---|
+| 环境与登录状态 | `get_jianying_state`、`get_jianying_installation`、`get_jianying_login_state` | `qj_preflight`、`qj_jianying` | 检查剪映是否运行、已登录、Agent 能力是否开启 |
+| 工程管理 | `list_projects`、`create_project`、`open_project` | `qj_jianying` | 列出草稿、新建 / 打开工程（会话绑定冲突时按 `boundProject` 打开） |
+| AI 任务提交 | `create_and_submit_task`、`open_and_submit_task`、`resume_open_and_submit_task`、`submit_task` | `qj_jianying` | 以 `kind=editor\|hub` 提交创作简报与节点本地附件（单批 ≤ 10） |
+| 任务轮询与取消 | `get_task`、`cancel_task` | `qj_jianying`、`qj_wait_task`、`qj_job_resume` | 按官方 heartbeat 跟到终态 / 待用户处理，或取消任务 |
+| 预览与导出 | `preview_video`、`preview_export_artifact`、`export_video` | `qj_jianying` | 预览草稿、按官方规则导出成片并拿到真实 `videoPath` |
+| 交互与会话 | `respond_interaction`、`show_task_interaction`、`interaction_card_action`、`video_card_action`、`video_card_player`、`get_agent_sessions`、`switch_agent_session` | `qj_jianying` | 处理剪映回执里的卡片、权益 / 确认与多会话上下文 |
+| 编辑器辅助 | `find_nodes`、`set_editor_window_layout`、`set_assistant`、`get_deeplink`、`claim_invite_reward` | `qj_jianying` | 节点查询、窗口布局、助手与客户端联动 |
+
+> 附件必须是**节点本地绝对路径**；剪辑 / 生成由剪映客户端内的 Agent 执行，
+> 提示词只到「自然语言创作简报」层，没有逐节点参数控制。
+> 插件不直接读写剪映草稿文件，不代登录、不代付费、不改 AIGC 水印。
+
+### 2.3 组合起来的端到端能力
+
+```text
+夸克 search/browse → 用户选片 → 夸克 download（节点本地）
+  → 剪映 get_jianying_state / create_and_submit_task（附件为节点路径）
+  → 剪映 get_task 轮询 / preview_video → 用户确认后 export_video
+  → 夸克 create-folder / upload（必要时 resume）→ 夸克 share（可选）
+```
+
+控制器侧的作业记录（`qj_job_*`）把这段流程串起来，保存选片 FID、节点路径、
+`projectId / taskId`、导出路径与夸克回传路径，支持 `qj_job_resume` 续跑。
+
+## 3. 首次使用检查
 
 先在对话里让 Agent 或自己调用：
 
@@ -57,7 +105,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 
 预检返回的 `uploadDir.fid` 就是回传夸克时要用的目标目录。
 
-## 3. 标准流程
+## 4. 标准流程
 
 | 步骤 | 工具 | 说明 |
 |---|---|---|
@@ -72,7 +120,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 | 9. 回传夸克 | `qj_publish` | 传 `parentFid`（通常用 `uploadDir.fid`） |
 | 10. 分享（可选） | `qj_quark`（`share`） | 需要分享链接时 |
 
-### 3.1 选片
+### 4.1 选片
 
 ```json
 { "command": "search", "args": ["--keyword", "旅行"],
@@ -87,7 +135,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 - 每个新用户输入后的首次调用传 `checkInstall: true`，并传 `sessionInput`（你的原话）与稳定的
   `sessionId`（`<unix秒>-<6位字母数字>`）。
 
-### 3.2 下载
+### 4.2 下载
 
 小文件可以直接等；大文件（超过约 2 GB 或预计超过 30 分钟）先估算体积 / 耗时并确认。
 
@@ -108,7 +156,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 每个文件给出 `percent / speedBps / etaSec / attempts / error`；批次 `state=completed` 后才提交剪映。
 已完成的文件不会重下，失败文件可用 `qj_download` 单独重试。
 
-### 3.3 提交剪映
+### 4.3 提交剪映
 
 先取状态，再提交（`requestId` 用随机 UUID，重试时保持不变）：
 
@@ -132,7 +180,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 - 提交后把它返回的 `projectId / taskId / agentSessionId / contextVersion / hostConversationId`
   记入作业（`qj_job_update` 或由后续工具回写）。
 
-### 3.4 轮询与恢复
+### 4.4 轮询与恢复
 
 ```json
 { "kind": "editor", "taskId": "<任务 ID>", "jobId": "qj-20261231130421-abcd", "timeoutMs": 300000 }
@@ -160,7 +208,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 | `done` | 已发布或已导出完成 |
 | `report_failure` / `report_cancelled` | 任务失败 / 已取消，按错误信息反馈 |
 
-### 3.5 导出与回传
+### 4.5 导出与回传
 
 导出仅在**你明确要求**时进行。`editor` 多轨：
 
@@ -186,7 +234,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 - 大文件请传更大的 `timeoutMs`（例如 `3600000`）。
 - 成功且带了 `jobId` 时，作业记录 `outputs` 并把 `stage` 置为 `published`。
 
-## 4. 工具参考
+## 5. 工具参考
 
 | 工具 | 用途 | 关键参数 |
 |---|---|---|
@@ -233,7 +281,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
   `waiting_user`、`completed`、`published`、`failed`、`cancelled`。
   `published` 不会被后续轮询降级。
 
-## 5. 交互契约与安全边界
+## 6. 交互契约与安全边界
 
 **必须由你确认**：选片清单（数量 / 体积）；合集还是逐条；`editor` 还是 `hub`；
 画幅 / 时长 / 字幕 / 配音 / BGM；将原样提交给剪映的创作简报；导出；回传夸克目标目录。
@@ -244,7 +292,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 
 **费用**：`editor` 剪辑与 `hub` 生成都可能消耗剪映积分，以剪映回执为准；本插件不代付费、不代登录。
 
-## 6. 常见问题与排障
+## 7. 常见问题与排障
 
 | 现象 / 错误码 | 原因 | 处理 |
 |---|---|---|
@@ -261,7 +309,7 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 | 服务器路径无效 | 剪映只认节点本地路径 | 用 `qj_download` 下载，或直接把节点上的本地绝对路径作为附件 |
 | 找不到作业 | `jobDir` 不一致 | `qj_job_list` 查看最近作业；确认插件配置的 `jobDir` |
 
-## 7. 手工验证与调试
+## 8. 手工验证与调试
 
 在控制器上验证 worker（经隧道）：
 
@@ -275,7 +323,7 @@ curl -s -H "Authorization: Bearer $QJ_WORKER_TOKEN" -H "Content-Type: applicatio
 - 节点上可直接运行 `qj-worker/scripts/jianying-mcp-smoke.mjs` 独立验证官方剪映 MCP。
 - worker 日志写到 stderr；使用自启模板时写入 `qj-worker/worker.log`。
 
-## 8. 已知限制
+## 9. 已知限制
 
 - 节点需要装有剪映专业版（当前 `qj-worker` 的默认启动命令与路径面向 Windows；
   剪映官方 MCP 也支持 macOS，但在 macOS 上运行本 worker 需自行适配启动命令与路径）。
