@@ -1,0 +1,19 @@
+{
+  "name": "qj-worker",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Jianying node worker: wraps the official @capcut/jianying-mcp over a small authenticated HTTP API.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaT-a/dsh-quark-jianying-bridge.git",
+    "directory": "qj-worker"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node worker.mjs"
+  }
+}

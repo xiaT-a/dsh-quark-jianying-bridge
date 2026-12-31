@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Secrets and local credentials
+.env
+.env.*
+*.pem
+*.key
+qj-worker/worker-token.txt
+
+# Local deployment scripts (templates live in qj-worker/deploy/)
+qj-worker/*.cmd
+
+# Runtime artifacts
+*.log
+jobs/
+
+# Local workspace artifacts (not part of the project)
+.staging/
+.tools/
+browse/
+output/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

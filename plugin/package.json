@@ -1,0 +1,30 @@
+{
+  "name": "dsh-quark-jianying-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Linux controller bridge: select Quark Drive videos and drive Jianying AI on a Windows worker node.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaT-a/dsh-quark-jianying-bridge.git",
+    "directory": "plugin"
+  },
+  "exports": {
+    ".": "./index.js"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "SKILL.md",
+    "README.md"
+  ]
+}

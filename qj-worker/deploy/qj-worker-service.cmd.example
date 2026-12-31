@@ -1,0 +1,7 @@
+@echo off
+rem Copy to qj-worker\qj-worker-service.cmd and adjust paths before use.
+cd /d "%~dp0.."
+:loop
+node worker.mjs >> worker.log 2>&1
+timeout /t 5 /nobreak >nul
+goto loop

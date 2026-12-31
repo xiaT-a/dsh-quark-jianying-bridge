@@ -1,0 +1,4 @@
+- insert:
+    - id: quark-jianying-bridge
+      name: dsh-quark-jianying-bridge
+      config: {}

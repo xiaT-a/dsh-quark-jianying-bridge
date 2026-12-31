@@ -1,0 +1,11 @@
+@echo off
+rem Copy to qj-worker\qj-tunnel-service.cmd and set QJ_CONTROLLER_HOST first,
+rem e.g.: setx QJ_CONTROLLER_HOST "<user>@<controller-host>"
+if "%QJ_CONTROLLER_HOST%"=="" (
+  echo Set QJ_CONTROLLER_HOST to your controller SSH host, e.g. user@example.com
+  exit /b 1
+)
+:loop
+ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new -R 18080:127.0.0.1:18080 %QJ_CONTROLLER_HOST%
+timeout /t 5 /nobreak >nul
+goto loop
