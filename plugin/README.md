@@ -25,11 +25,17 @@ dsh plugin --profile web add /opt/dsh/plugins/quark-jianying-bridge
 
 ## 配置
 
+插件导出了 `Config`（三个 `.volatile()` 字段），在 DSH 的**设置 → 插件配置**中即可集中填写，
+修改后立即生效、无需重启；`workerToken` 标记为 secret，界面不回显明文。
+
 | 配置 | 默认 | 说明 |
 |---|---|---|
 | `workerUrl` | `http://127.0.0.1:18080` | 经反向 SSH 隧道的 worker 地址 |
 | `workerToken` | 环境 `QJ_WORKER_TOKEN` | worker Bearer token |
 | `jobDir` | `~/.dsh/quark-jianying/jobs` | 作业记录目录 |
+
+也可继续通过 profile `cordis.patch.yml` 或环境变量（`QJ_WORKER_URL`、`QJ_WORKER_TOKEN`）配置，
+优先级：设置项 > 环境变量 > 内置默认值。
 
 ## 工具
 

@@ -29,4 +29,8 @@ jobs:
 
       - name: Validate package manifests
         run: |
-          node -e "const fs=require('node:fs'); for (const f of ['package.json','plugin/package.json','qj-worker/package.json']) { const j=JSON.parse(fs.readFileSync(f,'utf8')); if (f==='package.json' || f==='plugin/package.json') { if (!j.dsh?.bundle?.patch) throw new Error(f+' missing dsh.bundle.patch'); } console.log('ok', f); }"
+          node -e "const fs=require('node:fs'); for (const f of ['package.json','plugin/package.json','qj-worker/package.json']) { const j=JSON.parse(fs.readFileSync(f,'utf8')); if (f==='package.json' || f==='plugin/package.json') { if (!j.dsh?.bundle?.patch) throw new Error(f+' missing dsh.bundle.patch'); if (!j.exports?.['./locale/*.json'] || !j.exports?.['./icon']) throw new Error(f+' missing locale/icon exports'); } console.log('ok', f); }"
+
+      - name: Validate display metadata and Config schema
+        run: |
+          node -e "const fs=require('node:fs'); for (const d of ['.','plugin']) { for (const l of ['en','zh']) { const j=JSON.parse(fs.readFileSync(d+'/locale/'+l+'.json','utf8')); if (!j.meta?.title || !j.meta?.description) throw new Error(d+'/locale/'+l+'.json missing meta'); } const icon=fs.statSync(d+'/icon.svg').size; if (icon > 256*1024) throw new Error('icon too large'); } const s=fs.readFileSync('plugin/index.js','utf8'); if (!/export const Config = z\.object\(/.test(s) || (s.match(/\.volatile\(\)/g)||[]).length < 3) throw new Error('Config schema missing volatile fields'); console.log('display metadata and Config ok');"

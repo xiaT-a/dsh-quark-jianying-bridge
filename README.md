@@ -20,6 +20,7 @@ Linux 控制器只负责编排与作业记录；夸克官方 CLI 与剪映官方
 - **13 个 `qj_*` 工具**：状态、预检、夸克/剪映调用、后台下载批次、发布与续传、任务轮询、作业记录。
 - **大文件友好**：后台串行下载（进度/速度/ETA、逐文件重试）、上传断点续传、任务 heartbeat 轮询。
 - **多轮续聊**：同一绑定工程可在对话中连续提修改要求（`get_agent_sessions` 恢复上下文 + `submit_task` 续聊），特效与包装通过自然语言交剪映 Agent 执行。
+- **设置面板可配**：`workerUrl`、`workerToken`（脱敏显示）、`jobDir` 在 DSH 设置中集中修改，即改即生效，无需重启。
 - **人机协同**：选片、创作简报、导出与回传目录需用户确认；登录、付费、权益确认永不代操作。
 - **安全默认**：worker 只监听回环、Bearer token 鉴权、工具与命令白名单、作业 JSON 原子写入。
 - **技能内置**：`SKILL.md` 定义完整工作流、交互契约与异常话术。
@@ -81,7 +82,7 @@ dsh plugin --profile web add github:xiaT-a/dsh-quark-jianying-bridge
 ```
 
 安装后仍需部署下面的节点 worker 与反向隧道，并在 profile `cordis.patch.yml` 中配置
-`workerUrl` / `workerToken`（[部署手册](docs/deployment.md)）。
+`workerUrl` / `workerToken`，或在 DSH 设置中打开本插件的配置栏填写（[部署手册](docs/deployment.md)）。
 
 ### 1. 启动 Windows 节点 worker
 

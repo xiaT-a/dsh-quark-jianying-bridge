@@ -3,6 +3,7 @@
 // the Windows worker node (qj-worker). This plugin only stores jobs and
 // forwards calls over the reverse SSH tunnel.
 import { defineTool } from '@deepseek-ai/dsh-tools';
+import z from '@deepseek-ai/schemastery';
 import { readFile, writeFile, mkdir, readdir, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
@@ -10,6 +11,20 @@ import { randomBytes } from 'node:crypto';
 
 export const name = 'quark-jianying-bridge';
 export const inject = ['tools'];
+
+// Settings forms in DSH expose volatile Config fields; edits take effect without
+// a restart because apply() reads the live refs on every call below.
+export const Config = z.object({
+  workerUrl: z.string().pattern(/^https?:\/\/\S+$/)
+    .description('qj-worker HTTP 地址，通常是通过反向 SSH 隧道的 http://127.0.0.1:18080')
+    .volatile(),
+  workerToken: z.string().role('secret')
+    .description('qj-worker Bearer token，与节点 QJ_TOKEN 或 worker-token.txt 一致')
+    .volatile(),
+  jobDir: z.string().min(1)
+    .description('作业记录目录，默认 ~/.dsh/quark-jianying/jobs')
+    .volatile(),
+});
 
 const QUARK_COMMANDS = ['search', 'browse', 'download', 'upload', 'create-folder', 'share', 'get-user-info'];
 const JIANYING_TOOLS = [
@@ -29,11 +44,16 @@ const textOutput = {
   render: (_args, value) => [{ type: 'text', text: value }],
 };
 
+function readConfigField(ref, fallback) {
+  const value = ref && typeof ref.get === 'function' ? ref.get() : ref;
+  return value === undefined || value === null || value === '' ? fallback : value;
+}
+
 function resolveConfig(config = {}) {
   return {
-    workerUrl: String(config.workerUrl || process.env.QJ_WORKER_URL || 'http://127.0.0.1:18080').replace(/\/+$/, ''),
-    workerToken: String(config.workerToken || process.env.QJ_WORKER_TOKEN || ''),
-    jobDir: String(config.jobDir || join(homedir(), '.dsh', 'quark-jianying', 'jobs')),
+    workerUrl: String(readConfigField(config.workerUrl, process.env.QJ_WORKER_URL || 'http://127.0.0.1:18080')).replace(/\/+$/, ''),
+    workerToken: String(readConfigField(config.workerToken, process.env.QJ_WORKER_TOKEN || '')),
+    jobDir: String(readConfigField(config.jobDir, join(homedir(), '.dsh', 'quark-jianying', 'jobs'))),
   };
 }
 
@@ -250,7 +270,13 @@ async function waitTask(cfg, kind, taskId, timeoutMs = 120000) {
 }
 
 export function apply(ctx, config) {
-  const cfg = resolveConfig(config);
+  // Live getters: DSH Settings edits take effect immediately, while env vars
+  // and lower-layer profile config keep working as fallbacks.
+  const cfg = {
+    get workerUrl() { return resolveConfig(config).workerUrl; },
+    get workerToken() { return resolveConfig(config).workerToken; },
+    get jobDir() { return resolveConfig(config).jobDir; },
+  };
 
   ctx.tools.register(defineTool({
     name: 'qj_status',

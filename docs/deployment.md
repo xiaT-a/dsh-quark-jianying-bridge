@@ -63,7 +63,12 @@ node worker.mjs
 
 4. 在 profile 的 `package.json` 的 `dsh.profile.bundles` 中加入
    `"dsh-quark-jianying-bridge"`。
-5. 在 profile 的 `cordis.patch.yml` 追加：
+5. 配置连接参数（任选其一）：
+
+   **推荐：DSH 设置面板** —— 打开本插件的设置栏，填写 `workerUrl`、`workerToken`、`jobDir`，
+   保存后立即生效，无需重启；`workerToken` 以 secret 字段脱敏显示。
+
+   **或：profile 的 `cordis.patch.yml`** 追加：
 
    ```yaml
    - id: quark-jianying-bridge
@@ -76,6 +81,8 @@ node worker.mjs
 
 6. 把 `plugin/SKILL.md` 安装到 `~/.dsh/skills/quark-jianying-bridge/SKILL.md`。
 7. 重启 DSH 服务。
+
+> 配置优先级：设置面板 > 环境变量（`QJ_WORKER_URL` / `QJ_WORKER_TOKEN`）> 内置默认值。
 
 需要远程访问面板时走现有 remote 通道或 SSH 端口转发；不要把面板端口或
 `18080` 暴露公网。

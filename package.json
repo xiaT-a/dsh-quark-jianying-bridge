@@ -10,10 +10,16 @@
     "url": "https://github.com/xiaT-a/dsh-quark-jianying-bridge.git"
   },
   "exports": {
-    ".": "./plugin/index.js"
+    ".": "./plugin/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "@deepseek-ai/dsh-tools": "0.4.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.18.5"
   },
   "engines": {
     "node": ">=20",
@@ -29,6 +35,8 @@
     "plugin/cordis.patch.yml",
     "plugin/SKILL.md",
     "plugin/README.md",
+    "locale/*.json",
+    "icon.svg",
     "README.md",
     "LICENSE"
   ]

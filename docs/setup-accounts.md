@@ -109,7 +109,8 @@ node scripts/jianying-mcp-smoke.mjs
 
 1. 安装插件（见 [deployment.md](deployment.md)）与配套技能 `plugin/SKILL.md`
    （装到 `~/.dsh/skills/quark-jianying-bridge/SKILL.md`）。
-2. 在 profile 的 `cordis.patch.yml` 中配置：
+2. 配置插件连接参数（推荐在 DSH 设置中打开本插件配置栏填写 `workerUrl`、`workerToken`、
+   `jobDir`，保存即生效；也可写入 profile 的 `cordis.patch.yml`）：
 
    ```yaml
    - id: quark-jianying-bridge
@@ -122,6 +123,7 @@ node scripts/jianying-mcp-smoke.mjs
 
    `workerToken` 也可通过环境变量 `QJ_WORKER_TOKEN` 提供；必须与节点的 `QJ_TOKEN`
    或 `worker-token.txt` 一致，否则会返回 HTTP 401 / `worker_auth`。
+   优先级：设置面板 > 环境变量 > 内置默认值。
 3. 重启 DSH 服务，让插件加载。
 
 ## 4. 启动顺序与验收
