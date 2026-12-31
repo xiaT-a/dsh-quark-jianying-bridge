@@ -397,13 +397,17 @@ export function apply(ctx, config) {
     description: 'Call the official Jianying MCP tool on the worker node (projects, AI editing tasks, polling, preview, export, confirmations). See the quark-jianying-bridge skill for the workflow.',
     parameters: {
       tool: { type: 'string', required: true, enum: JIANYING_TOOLS, description: 'Official Jianying MCP tool name.' },
-      arguments: { type: 'json', description: 'Arguments object for that MCP tool.' },
+      arguments: { type: 'object', additionalProperties: true, description: 'Arguments object for that MCP tool.' },
       timeoutMs: { type: 'number', description: 'Timeout in ms (default 300000).' },
     },
     output: textOutput,
     async execute(args) {
       try {
-        const r = await callJianying(cfg, args.tool, args.arguments ?? {}, args.timeoutMs ?? 300000);
+        const jyArgs = parseMaybeJson(args.arguments, {});
+        if (!jyArgs || typeof jyArgs !== 'object' || Array.isArray(jyArgs)) {
+          throw new Error('arguments must be a JSON object');
+        }
+        const r = await callJianying(cfg, args.tool, jyArgs, args.timeoutMs ?? 300000);
         return JSON.stringify(r, null, 2);
       } catch (e) { return friendlyError('jianying', e); }
     },
@@ -414,7 +418,7 @@ export function apply(ctx, config) {
     description: 'Start a background download batch on the worker node (serial, per-file retries, progress/speed/ETA) and wait up to waitMs. Updates a job as files complete. Returns a batchId for qj_wait_download if still running.',
     parameters: {
       fids: { type: 'array', items: { type: 'string' }, description: 'Quark file FIDs to download (sizes/names are taken from the job when possible).' },
-      items: { type: 'json', description: 'Optional array of {fid, name, size} to include sizes for ETA.' },
+      items: { type: 'array', items: { type: 'object', additionalProperties: true }, description: 'Optional array of {fid, name, size} to include sizes for ETA.' },
       jobId: { type: 'string', description: 'Optional job to update with downloaded paths.' },
       outputDir: { type: 'string', description: 'Windows directory on the worker (default D:\\QuarkJianying\\jobs\\<jobId|adhoc>\\source).' },
       sessionInput: { type: 'string', description: 'Original user request.' },
@@ -672,7 +676,7 @@ export function apply(ctx, config) {
       route: { type: 'string', required: true, enum: ['editor', 'hub'], description: 'editor = AI multi-track editing of existing footage; hub = canvas generation.' },
       brief: { type: 'string', required: true, description: 'The user-confirmed creative brief (becomes user_request).' },
       briefConfirmed: { type: 'boolean', description: 'Set true only after the user explicitly confirmed the exact brief text.' },
-      sources: { type: 'json', description: 'Array of selected source records (fid, name, size, ...).' },
+      sources: { type: 'array', items: { type: 'object', additionalProperties: true }, description: 'Array of selected source records (fid, name, size, ...).' },
     },
     output: textOutput,
     async execute(args) {
@@ -703,7 +707,7 @@ export function apply(ctx, config) {
     description: 'Update a job record with a shallow patch (stage, sources, jianying, outputs, error...).',
     parameters: {
       jobId: { type: 'string', required: true, description: 'Job id from qj_job_create.' },
-      patch: { type: 'json', required: true, description: 'Object of top-level fields to replace.' },
+      patch: { type: 'object', additionalProperties: true, required: true, description: 'Object of top-level fields to replace.' },
     },
     output: textOutput,
     async execute(args) {

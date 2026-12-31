@@ -344,6 +344,7 @@ AI 补镜等可由剪映内 Agent 调度；但官方没有暴露
 | `worker_auth`（HTTP 401） | 控制器与节点 token 不一致 | 对齐插件 `workerToken` 与节点 `QJ_TOKEN` / `worker-token.txt` |
 | `upload_dir_missing`（`[upload dir blank]`） | 上传未带目标目录 | 用 `qj_preflight` 的 `uploadDir.fid` 作为 `parentFid` 重试 `qj_publish` |
 | `invalid_input` | `jobId` 格式非法或缺必填参数 | 检查参数后重试 |
+| `invalid_tool_arguments`（`expected a JSON object`） | 剪映官方 MCP 收到字符串而非对象参数（旧版插件把 `arguments` 声明为 `type: 'json'`，DSH 会按无类型处理） | 更新到新版插件（`arguments` 已声明为 `type: 'object'`） |
 | 剪映未运行 / 未登录 / 版本低 | 剪映未就绪 | 打开剪映专业版并登录，跑 `qj_preflight` |
 | `entitlement_required` / `waiting_user` | 剪映提示权益 / 积分 / 登录 | 在剪映窗口处理卡片后回复"继续"，查询**原任务**，不要重新提交 |
 | `agent_project_binding_mismatch` | 该对话已绑定另一个剪映工程 | 按回执 `boundProject` 打开工程，`get_agent_sessions(resumeBoundSession:true)` 后原工程提交 |
