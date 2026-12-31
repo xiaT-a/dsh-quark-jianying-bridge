@@ -1,5 +1,7 @@
 # 部署手册：Linux 控制面 + Windows 执行节点
 
+> 夸克网盘 OAuth 与剪映专业版登录的具体步骤见 [setup-accounts.md](setup-accounts.md)。
+
 ## 1. 角色
 
 | 角色 | 要求 |

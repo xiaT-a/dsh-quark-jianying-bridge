@@ -1,6 +1,7 @@
 # 使用说明
 
-本文面向**已经部署完成**的使用者（部署步骤见 [deployment.md](deployment.md)）。
+本文面向**已经部署完成**的使用者（部署步骤见 [deployment.md](deployment.md)，
+夸克与剪映的授权配置见 [setup-accounts.md](setup-accounts.md)）。
 装好之后，你只需要在 DSH 对话里用自然语言提需求，Agent 会按
 `plugin/SKILL.md` 的流程调用 13 个 `qj_*` 工具完成整个链路。
 

@@ -53,6 +53,7 @@ flowchart LR
 ├── docs/
 │   ├── architecture.md              # 可行性、官方约束与设计
 │   ├── deployment.md                # 部署手册
+│   ├── setup-accounts.md            # 夸克网盘与剪映的授权配置
 │   └── usage.md                     # 使用说明（对话流程、工具、排障）
 ├── package.json                     # 仓库根 DSH bundle 清单（支持 dsh plugin add 直装）
 ├── .github/workflows/ci.yml         # 语法检查与清单校验
@@ -185,6 +186,7 @@ CI 在每次 push 与 PR 时执行同样的检查。
 ## 文档
 
 - [使用说明](docs/usage.md)
+- [夸克网盘与剪映配置指南](docs/setup-accounts.md)
 - [架构与设计](docs/architecture.md)
 - [部署手册](docs/deployment.md)
 - [插件说明](plugin/README.md) · [worker 说明](qj-worker/README.md)
