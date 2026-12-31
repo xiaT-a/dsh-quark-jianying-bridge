@@ -76,6 +76,13 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 > 提示词只到「自然语言创作简报」层，没有逐节点参数控制。
 > 插件不直接读写剪映草稿文件，不代登录、不代付费、不改 AIGC 水印。
 
+**特效 / 包装 / 模板怎么提**：插件没有「选一个特效或模板并设定参数」的独立工具，
+这些都写在 `user_request` 里用自然语言交给剪映 Agent。按官方剪映 MCP 的原生能力，
+转场、变速、字幕文本、音量与淡入淡出、降噪响度、防抖调色、智能包装（可在简报中写
+「加载并使用智能包装Skill」）、AI 补镜等可由剪映内 Agent 调度；但官方没有暴露
+「列出模板 / 按模板 ID 套用」的接口，不能保证指定某个具体模板或精确特效参数，
+以剪映回执与实际草稿为准。
+
 ### 2.3 组合起来的端到端能力
 
 ```text
@@ -191,6 +198,32 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
   按文字提示你在剪映专业版窗口里完成。
 - 你处理完卡片（登录 / 权益 / 积分）后回复"继续"，用 `qj_wait_task` 或
   `qj_job_resume` 查询**原任务**，不要重新提交。
+
+### 4.4.1 多轮续聊修改（同一工程）
+
+支持在同一宿主对话里连续提修改要求（例如"把开头节奏加快、加转场和字幕、换一版包装"），
+前提是仍针对**同一个已绑定工程 / 会话**：
+
+1. 复用首次提交时的 `hostConversationId`，先恢复原绑定并读取上下文版本：
+
+   ```json
+   { "tool": "get_agent_sessions", "arguments": {
+     "kind": "editor", "projectId": "<工程 ID>",
+     "hostConversationId": "<同一对话稳定 id>", "resumeBoundSession": true } }
+   ```
+
+2. 在原绑定会话续聊交任务（不新建工程、不重新 `create_and_submit_task`）：
+
+   ```json
+   { "tool": "submit_task", "arguments": {
+     "kind": "editor", "user_request": "<本轮新增的修改要求>" } }
+   ```
+
+3. `qj_wait_task` 按原 `taskId` 轮询到终态；导出仍须你明确要求后走 `export_video`，
+   不用 `submit_task` 转发导出。
+
+边界：切换工程 / 会话需按官方 `project_switch_required`、`agent_project_binding_mismatch`
+回执确认后再操作；一次只跑一个任务、不并发；任务超时只查原 `taskId`，不重复提交。
 
 ```json
 { "jobId": "qj-20261231130421-abcd", "timeoutMs": 60000 }
@@ -330,3 +363,4 @@ curl -s -H "Authorization: Bearer $QJ_WORKER_TOKEN" -H "Content-Type: applicatio
 - Linux 控制器不能单独完成 AI 剪辑（剪映不支持 Linux）。
 - Hub 积分没有预估接口；AI 提示词只能到自然语言创作简报层，由剪映 Agent 解释执行。
 - 预览与交互卡片依赖剪映客户端；本宿主不支持卡片时只能按文字提示操作。
+- 没有官方模板库接口，不能按模板 ID 精确套用模板；特效与包装由剪映 Agent 按自然语言简报解释执行，参数和效果不可精确编程控制。
