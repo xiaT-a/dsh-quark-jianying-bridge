@@ -16,7 +16,11 @@
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
-  "dependencies": {
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "^0.4.0-rc.1",
+    "@deepseek-ai/schemastery": "^3.18.5"
+  },
+  "devDependencies": {
     "@deepseek-ai/dsh-tools": "0.4.0-rc.1",
     "@deepseek-ai/schemastery": "^3.18.5"
   },

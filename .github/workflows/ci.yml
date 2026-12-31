@@ -29,7 +29,7 @@ jobs:
 
       - name: Validate package manifests
         run: |
-          node -e "const fs=require('node:fs'); for (const f of ['package.json','plugin/package.json','qj-worker/package.json']) { const j=JSON.parse(fs.readFileSync(f,'utf8')); if (f==='package.json' || f==='plugin/package.json') { if (!j.dsh?.bundle?.patch) throw new Error(f+' missing dsh.bundle.patch'); if (!j.exports?.['./locale/*.json'] || !j.exports?.['./icon']) throw new Error(f+' missing locale/icon exports'); } console.log('ok', f); }"
+          node -e "const fs=require('node:fs'); for (const f of ['package.json','plugin/package.json','qj-worker/package.json']) { const j=JSON.parse(fs.readFileSync(f,'utf8')); if (f==='package.json' || f==='plugin/package.json') { if (!j.dsh?.bundle?.patch) throw new Error(f+' missing dsh.bundle.patch'); if (!j.exports?.['./locale/*.json'] || !j.exports?.['./icon']) throw new Error(f+' missing locale/icon exports'); for (const field of ['dependencies','optionalDependencies']) { for (const k of Object.keys(j[field]||{})) { if (/^@deepseek-ai\/(dsh|cordis)/.test(k)) throw new Error(f+' must not declare host core package '+k+' in '+field); } } } console.log('ok', f); }"
 
       - name: Validate display metadata and Config schema
         run: |
