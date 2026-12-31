@@ -29,4 +29,4 @@ jobs:
 
       - name: Validate package manifests
         run: |
-          node -e "const fs=require('node:fs'); for (const f of ['plugin/package.json','qj-worker/package.json']) { JSON.parse(fs.readFileSync(f,'utf8')); console.log('ok', f); }"
+          node -e "const fs=require('node:fs'); for (const f of ['package.json','plugin/package.json','qj-worker/package.json']) { const j=JSON.parse(fs.readFileSync(f,'utf8')); if (f==='package.json' || f==='plugin/package.json') { if (!j.dsh?.bundle?.patch) throw new Error(f+' missing dsh.bundle.patch'); } console.log('ok', f); }"

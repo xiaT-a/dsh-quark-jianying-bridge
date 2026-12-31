@@ -54,6 +54,7 @@ flowchart LR
 │   ├── architecture.md              # 可行性、官方约束与设计
 │   ├── deployment.md                # 部署手册
 │   └── usage.md                     # 使用说明（对话流程、工具、排障）
+├── package.json                     # 仓库根 DSH bundle 清单（支持 dsh plugin add 直装）
 ├── .github/workflows/ci.yml         # 语法检查与清单校验
 ├── SECURITY.md
 ├── CHANGELOG.md
@@ -68,6 +69,15 @@ flowchart LR
 - 控制器到节点无需入站端口：由节点主动建立 SSH 反向隧道。
 
 ## 快速开始
+
+一键从 GitHub 安装到 DSH profile：
+
+```bash
+dsh plugin --profile web add github:xiaT-a/dsh-quark-jianying-bridge
+```
+
+安装后仍需部署下面的节点 worker 与反向隧道，并在 profile `cordis.patch.yml` 中配置
+`workerUrl` / `workerToken`（[部署手册](docs/deployment.md)）。
 
 ### 1. 启动 Windows 节点 worker
 

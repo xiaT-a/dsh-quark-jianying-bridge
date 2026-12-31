@@ -1,0 +1,35 @@
+{
+  "name": "dsh-quark-jianying-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "DSH plugin: orchestrate Quark Drive videos and Jianying AI on a remote Windows worker node via 13 qj_* tools.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaT-a/dsh-quark-jianying-bridge.git"
+  },
+  "exports": {
+    ".": "./plugin/index.js"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.1"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.4.0-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./plugin/cordis.patch.yml"
+    }
+  },
+  "files": [
+    "plugin/index.js",
+    "plugin/cordis.patch.yml",
+    "plugin/SKILL.md",
+    "plugin/README.md",
+    "README.md",
+    "LICENSE"
+  ]
+}
