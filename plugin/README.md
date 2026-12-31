@@ -37,6 +37,9 @@ dsh plugin --profile web add /opt/dsh/plugins/quark-jianying-bridge
 也可继续通过 profile `cordis.patch.yml` 或环境变量（`QJ_WORKER_URL`、`QJ_WORKER_TOKEN`）配置，
 优先级：设置项 > 环境变量 > 内置默认值。
 
+本地目录链接安装（`dsh plugin add /path/to/repo`）前，需先在该目录运行一次 `pnpm install`
+以生成 `node_modules`（仓库已附带 `pnpm-lock.yaml`）；从 GitHub 或 npm 安装则无需此步。
+
 ## 工具
 
 - `qj_status`、`qj_preflight`、`qj_quark`、`qj_jianying`

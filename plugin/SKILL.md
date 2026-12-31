@@ -90,7 +90,7 @@ description: 当用户要把夸克网盘里的视频多选、推送到剪映、�
 
 - 在同一个宿主对话里继续修改刚做过的工程时，复用原 `hostConversationId`，不要重建对话 id，也不要重新 `create_and_submit_task`。
 - 续聊前先 `qj_jianying` 调 `get_agent_sessions({kind, projectId|workspaceId, hostConversationId, resumeBoundSession:true})` 恢复原绑定并读取 `boundAgentSessionId` / `contextVersion`。
-- 再在原绑定会话调 `submit_task({kind, ...})` 提交新的修改要求（如调整节奏、改字幕、加包装/转场）；用 `get_task` / `qj_wait_task` 继续按官方 heartbeat 轮询。导出仍只走 `export_video`，不通过 `submit_task` 转发。
+- 再在原绑定会话调 `submit_task({kind, projectId, requestId:"<新 uuid>", agentSessionId: boundAgentSessionId, contextVersion, hostConversationId, user_request:"..."})` 提交新的修改要求（如调整节奏、改字幕、加包装/转场）；`requestId / agentSessionId / contextVersion / projectId` 均为官方必填，缺一会被 `invalid_tool_arguments` 拒绝。用 `get_task` / `qj_wait_task` 继续按官方 heartbeat 轮询。导出仍只走 `export_video`，不通过 `submit_task` 转发。
 - 遇到 `agent_project_binding_mismatch`：按 `boundProject` 打开原工程并恢复会话；`project_switch_required` 需用户确认后按 `resumeAction` 切换，并用原 `requestId` 重跑 `blockedRequest`。
 - 一次只提交一个任务，不并发；`unknown`/超时只查原 `taskId`，不重复提交。
 - 特效、转场、智能包装、模板等只能通过 `user_request` / `prompt` 用自然语言提出，由剪映内 Agent 解释执行；没有按模板 ID 直接套用的官方接口，不承诺具体特效参数或任意模板，以剪映回执为准。

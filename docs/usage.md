@@ -217,8 +217,17 @@ Agent：export_video → qj_publish → 返回草稿名、成片路径、夸克�
 
    ```json
    { "tool": "submit_task", "arguments": {
-     "kind": "editor", "user_request": "<本轮新增的修改要求>" } }
+     "kind": "editor",
+     "projectId": "<工程 ID>",
+     "requestId": "<本轮新 uuid>",
+     "agentSessionId": "<get_agent_sessions 返回的 boundAgentSessionId>",
+     "contextVersion": "<刚读取的 context.contextVersion>",
+     "hostConversationId": "<同一对话稳定 id>",
+     "user_request": "<本轮新增的修改要求>" } }
    ```
+
+   `requestId / agentSessionId / contextVersion / projectId` 都是官方必填字段；
+   每次续聊用新的 `requestId`，并传刚读到的 `contextVersion`。
 
 3. `qj_wait_task` 按原 `taskId` 轮询到终态；导出仍须你明确要求后走 `export_video`，
    不用 `submit_task` 转发导出。

@@ -43,7 +43,8 @@
      `create_and_submit_task({kind:"editor", hostConversationId, requestId, user_request, attachments})`
      → `qj_wait_task` → `preview_video({projectId})`；
   2. 第 2、3 轮：每轮先 `get_agent_sessions({kind, projectId, hostConversationId, resumeBoundSession:true})`
-     读 `boundAgentSessionId` / `contextVersion`，再在同一绑定会话 `submit_task({kind, user_request})`
+     读 `boundAgentSessionId` / `contextVersion`，再在同一绑定会话
+     `submit_task({kind, projectId, requestId:<新 uuid>, agentSessionId, contextVersion, hostConversationId, user_request})`
      → `qj_wait_task` → 预览确认；
   3. 第 4 轮：单独 `export_video({projectId, requestId, confirmed:true})` → `qj_publish(parentFid=uploadDir.fid)`。
 - **边界**：每轮修改都绑定在**同一工程 / 会话**，复用同一个 `hostConversationId`；
@@ -137,8 +138,9 @@
      编号确认新 FID → `qj_download(items=[新素材], jobId)` / `qj_wait_download`
      下载到节点本地（已完成文件不重下）；
   3. 恢复原绑定：`get_agent_sessions({kind, projectId, hostConversationId, resumeBoundSession:true})`；
-  4. 续聊提交：`submit_task({kind, user_request:"把两段航拍插到开头、替换模糊那段、重核字幕",
-     attachments:[{path:"<新素材1>"},{path:"<新素材2>"}]})`（此前已导入的素材不用重复传，
+  4. 续聊提交：`submit_task` 带 `projectId / requestId / agentSessionId / contextVersion /
+     hostConversationId`，`user_request:"把两段航拍插到开头、替换模糊那段、重核字幕"`，
+     `attachments:[{path:"<新素材1>"},{path:"<新素材2>"}]`（此前已导入的素材不用重复传，
      在 `user_request` 里按文件名/顺序指明即可）；
   5. `qj_wait_task` → 预览 → 用户确认后 `export_video` → `qj_publish`。
 - **边界**：追加素材仍须先落到**节点本地绝对路径**，单批 ≤ 10，超过则按例 1 分批；
@@ -155,8 +157,9 @@
      `qj_wait_task` → `export_video({taskId})` 拿到 Hub 生成的片头文件（节点本地路径）；
   2. 合成：另起 `kind:"editor"` 的 `create_and_submit_task`，把「Hub 片头 + 录屏」作为
      `attachments` 提交，按 `editor` 流程轮询预览；
-  3. A/B 对比：在同一 `editor` 绑定会话内用 `submit_task` 提交「保留原草稿内容，另做一版
-     节奏更慢的版本用于对比」→ 预览 / 分别导出两版，由用户选定；
+  3. A/B 对比：恢复绑定会话后，在同一 `editor` 会话用 `submit_task`（带必填的
+     `projectId / requestId / agentSessionId / contextVersion / hostConversationId`）提交
+     「保留原草稿内容，另做一版节奏更慢的版本用于对比」→ 预览 / 分别导出两版，由用户选定；
   4. 只对选中的成片调用 `qj_publish`。
 - **边界**：`hub` 与 `editor` 是两条不同的官方场景，**工程 / 绑定会话不互通**，
   不能假设 Hub 的上下文直接延续到多轨工程；跨场景合成靠「先导出成文件，再作为新附件导入」，
