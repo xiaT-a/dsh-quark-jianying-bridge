@@ -16,9 +16,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-tools": "0.4.0-rc.1"
-  },
-  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.1",
     "@deepseek-ai/schemastery": "^3.18.5"
   },
   "engines": {
