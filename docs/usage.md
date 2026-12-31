@@ -340,7 +340,7 @@ AI 补镜等可由剪映内 Agent 调度；但官方没有暴露
 
 | 现象 / 错误码 | 原因 | 处理 |
 |---|---|---|
-| `worker_unreachable` | 节点 worker 或反向隧道离线 | 确认节点开机、worker 在跑、SSH `-R` 隧道在线；调用 `qj_status` |
+| `worker_unreachable` | 节点 worker 或反向隧道离线（例如终端关闭、会话重启后前台进程退出） | 在节点跑 `curl http://127.0.0.1:18080/v1/health`；若不通用 `qj-worker-service.cmd` / `qj-tunnel-service.cmd`（或 Startup 目录的 `QJ-Worker.vbs` / `QJ-Tunnel.vbs`）常驻启动；再在控制器 `curl http://127.0.0.1:18080/v1/health`，最后 `qj_status` |
 | `worker_auth`（HTTP 401） | 控制器与节点 token 不一致 | 对齐插件 `workerToken` 与节点 `QJ_TOKEN` / `worker-token.txt` |
 | `upload_dir_missing`（`[upload dir blank]`） | 上传未带目标目录 | 用 `qj_preflight` 的 `uploadDir.fid` 作为 `parentFid` 重试 `qj_publish` |
 | `invalid_input` | `jobId` 格式非法或缺必填参数 | 检查参数后重试 |
