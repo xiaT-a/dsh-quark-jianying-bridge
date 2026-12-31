@@ -1,6 +1,7 @@
-# 复杂用法示例与能力边界（10 类）
+# 复杂用法示例与能力边界（12 类）
 
-本文用 10 个不同类型的真实场景说明**插件能做什么、怎么做、哪里做不到**。
+本文用 12 个不同类型的真实场景说明**插件能做什么、怎么做、哪里做不到**，
+重点覆盖多轮对话迭代、中途补充/替换素材与跨场景边界。
 通用流程见 [使用说明](usage.md)，授权配置见 [setup-accounts.md](setup-accounts.md)。
 
 > 约定：`qj_jianying(tool, args)` 表示通过 `qj_jianying` 调用对应的剪映官方 MCP 工具；
@@ -30,20 +31,26 @@
 - **边界**：`mode` 决定合集还是逐条；搜索结果表格只展示前 5 条预览，后续操作必须读完整
   `artifactItems`；多任务需串行，等待期间用 `qj_wait_task` 而非重新提交。
 
-## 例 3：同一工程多轮续聊改稿
+## 例 3：同一工程 4 轮对话迭代（预览 → 改稿 → 再改 → 导出）
 
-- **用户怎么说**：「先剪一版；……（预览后）把开头节奏加快，加个转场和智能包装，字幕改成逐句。」
+- **用户怎么说**：
+  1. 首轮：「用这 3 个视频剪一条 45 秒竖屏旅行短片，加字幕和轻快 BGM。」
+  2. 看完预览：「开头太慢，前 5 秒加快节奏，镜头之间加转场。」
+  3. 再看预览：「字幕改成逐句，配一版简洁智能包装，别改已确认的 BGM。」
+  4. 「可以了，导出成片并传回夸克。」
 - **背后调用链**：
-  1. 首轮 `create_and_submit_task({kind:"editor", hostConversationId, requestId, user_request, attachments})` →
-     `qj_wait_task` → 预览；
-  2. 续聊前 `qj_jianying(get_agent_sessions, {kind, projectId, hostConversationId, resumeBoundSession:true})`
-     读 `boundAgentSessionId` / `contextVersion`；
-  3. 在原绑定会话调 `qj_jianying(submit_task, {kind, user_request:"..."})` → `qj_wait_task`；
-  4. 满意后单独 `export_video`。
-- **边界**：续聊上下文绑定在**同一工程 / 会话**，复用同一个 `hostConversationId`；
-  不能新建工程后继承旧上下文；遇到 `project_switch_required` /
-  `agent_project_binding_mismatch` 需按回执确认后切换，并用原 `requestId` 重跑被拦请求；
-  **导出不能通过 `submit_task` 转发**，必须单独 `export_video`。
+  1. 首轮：`qj_download` → `qj_preflight` →
+     `create_and_submit_task({kind:"editor", hostConversationId, requestId, user_request, attachments})`
+     → `qj_wait_task` → `preview_video({projectId})`；
+  2. 第 2、3 轮：每轮先 `get_agent_sessions({kind, projectId, hostConversationId, resumeBoundSession:true})`
+     读 `boundAgentSessionId` / `contextVersion`，再在同一绑定会话 `submit_task({kind, user_request})`
+     → `qj_wait_task` → 预览确认；
+  3. 第 4 轮：单独 `export_video({projectId, requestId, confirmed:true})` → `qj_publish(parentFid=uploadDir.fid)`。
+- **边界**：每轮修改都绑定在**同一工程 / 会话**，复用同一个 `hostConversationId`；
+  不能并发 `submit_task`，上一轮未到终态时不得提交下一轮；续聊要保留前几轮的约束
+  （如「别改 BGM」写在 `user_request` 里）；`unknown`/超时只查原 `taskId`，不重发；
+  **导出不能通过 `submit_task` 转发**，必须单独 `export_video`；遇到
+  `project_switch_required` / `agent_project_binding_mismatch` 需按回执确认后处理。
 
 ## 例 4：Hub 画布创作（剧本 / 参考图 → Code2Video 或故事成片）
 
@@ -120,13 +127,50 @@
 - **正确预期**：把目标写成「用轻快节奏、竖屏卡点、加转场与烟雾/光效包装」，比指定模板名和
   精确数值更可靠；不要把「任意素材剪成爆款」当作能力承诺。
 
+## 例 11：制作中途补充 / 替换素材（多轮 + 追加下载）
+
+- **用户怎么说**：「先按这 3 段剪一版；……我刚又往夸克传了 2 段航拍，补进去放到开头，
+  顺便把原来那段模糊的替换掉，字幕重新核对。」
+- **背后调用链**：
+  1. 首轮按已有 3 段走完 `qj_download` / `create_and_submit_task` / `qj_wait_task` / 预览；
+  2. 新素材：`qj_quark(search 或 browse, [..., "--session-input","<本轮原话>"])` →
+     编号确认新 FID → `qj_download(items=[新素材], jobId)` / `qj_wait_download`
+     下载到节点本地（已完成文件不重下）；
+  3. 恢复原绑定：`get_agent_sessions({kind, projectId, hostConversationId, resumeBoundSession:true})`；
+  4. 续聊提交：`submit_task({kind, user_request:"把两段航拍插到开头、替换模糊那段、重核字幕",
+     attachments:[{path:"<新素材1>"},{path:"<新素材2>"}]})`（此前已导入的素材不用重复传，
+     在 `user_request` 里按文件名/顺序指明即可）；
+  5. `qj_wait_task` → 预览 → 用户确认后 `export_video` → `qj_publish`。
+- **边界**：追加素材仍须先落到**节点本地绝对路径**，单批 ≤ 10，超过则按例 1 分批；
+  「插到开头 / 替换某段」由剪映 Agent 在时间线上解释执行，不能保证帧级时间码精确，
+  以预览与回执为准；若文件已从夸克删除或节点本地被清理，需要用户重新提供；
+  删除旧素材、覆盖草稿等不会被自动执行，须用户明确同意。
+
+## 例 12：跨场景（Hub 生成 + 多轨剪辑）与 A/B 版本对比
+
+- **用户怎么说**：「先用 Hub 生成一段 10 秒片头动画，再把我录屏里的内容剪进去合成成片；
+  另外这版节奏太紧，再出一版慢一点的，我对比后选一版回传夸克。」
+- **背后调用链**：
+  1. 片头：`create_and_submit_task({kind:"hub", ...})` → `resume_open_and_submit_task` →
+     `qj_wait_task` → `export_video({taskId})` 拿到 Hub 生成的片头文件（节点本地路径）；
+  2. 合成：另起 `kind:"editor"` 的 `create_and_submit_task`，把「Hub 片头 + 录屏」作为
+     `attachments` 提交，按 `editor` 流程轮询预览；
+  3. A/B 对比：在同一 `editor` 绑定会话内用 `submit_task` 提交「保留原草稿内容，另做一版
+     节奏更慢的版本用于对比」→ 预览 / 分别导出两版，由用户选定；
+  4. 只对选中的成片调用 `qj_publish`。
+- **边界**：`hub` 与 `editor` 是两条不同的官方场景，**工程 / 绑定会话不互通**，
+  不能假设 Hub 的上下文直接延续到多轨工程；跨场景合成靠「先导出成文件，再作为新附件导入」，
+  不是同一时间线里直接混剪；「另做一版」是否生成独立工程或时间线副本由剪映决定
+  （`timeline_operation` 复制时间线 ≠ 复制项目），不要承诺一定保留两版草稿；
+  两版制作与导出须串行，都已消耗积分时不退。
+
 ---
 
 ## 能力边界速查
 
 | 分类 | 内容 |
 |---|---|
-| **能做** | 夸克选片/下载/上传/建目录/分享；剪映建稿、AI 剪辑与画布生成、轮询、预览、导出；多轮续聊改稿；后台大文件批次与断点续传；作业记录与恢复；自然语言提字幕/转场/变速/智能包装/调色需求 |
+| **能做** | 夸克选片/下载/上传/建目录/分享；剪映建稿、AI 剪辑与画布生成、轮询、预览、导出；同一工程多轮续聊改稿与中途补充素材；后台大文件批次与断点续传；作业记录与恢复；自然语言提字幕/转场/变速/智能包装/调色需求 |
 | **必须用户确认** | 选片清单、合集/逐条、`editor`/`hub`、画幅时长字幕配音 BGM、**提交给剪映的简报原文**、导出、回传目录、切换工程/会话 |
 | **可以自动** | 搜索/浏览、下载、一次重试、状态查询、预览准备、错误分类、作业记录、上传自动续传 |
-| **不能 / 永不自动** | 代登录、代付费、代确认权益/积分、覆盖已有草稿、删除、改 AIGC 水印；按模板 ID 套用或精确设定特效参数；直接读写剪映草稿；把 Linux 服务器路径传给剪映；控制器持有夸克账号凭据；并发提交多个剪映任务 |
+| **不能 / 永不自动** | 代登录、代付费、代确认权益/积分、覆盖已有草稿、删除、改 AIGC 水印；按模板 ID 套用或精确设定特效参数；帧级时间码精确插入或保证 A/B 草稿都保留；跨 `hub`/`editor` 继承上下文；直接读写剪映草稿；把 Linux 服务器路径传给剪映；控制器持有夸克账号凭据；并发提交多个剪映任务 |

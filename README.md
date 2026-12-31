@@ -11,7 +11,7 @@ Linux 控制器只负责编排与作业记录；夸克官方 CLI 与剪映官方
 
 > 已经部署好了？直接看 **[使用说明](docs/usage.md)**：对话示例、13 个工具的参数、
 > 作业状态、排障表都在里面。
-> 想先摸清能力边界，看 **[10 类复杂用法示例](docs/examples.md)**。
+> 想先摸清能力边界，看 **[12 类复杂用法示例](docs/examples.md)**。
 
 ## 特性
 
@@ -57,7 +57,7 @@ flowchart LR
 │   ├── architecture.md              # 可行性、官方约束与设计
 │   ├── deployment.md                # 部署手册
 │   ├── setup-accounts.md            # 夸克网盘与剪映的授权配置
-│   ├── examples.md                  # 10 类复杂用法示例与能力边界
+│   ├── examples.md                  # 12 类复杂用法示例与能力边界
 │   └── usage.md                     # 使用说明（对话流程、工具、排障）
 ├── package.json                     # 仓库根 DSH bundle 清单（支持 dsh plugin add 直装）
 ├── .github/workflows/ci.yml         # 语法检查与清单校验
@@ -190,7 +190,7 @@ CI 在每次 push 与 PR 时执行同样的检查。
 ## 文档
 
 - [使用说明](docs/usage.md)
-- [10 类复杂用法示例与能力边界](docs/examples.md)
+- [12 类复杂用法示例与能力边界](docs/examples.md)
 - [夸克网盘与剪映配置指南](docs/setup-accounts.md)
 - [架构与设计](docs/architecture.md)
 - [部署手册](docs/deployment.md)
