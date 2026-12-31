@@ -6,14 +6,17 @@
 剪映 AI 剪辑/创作 → 成片回传夸克」串成一条可编排的远程流水线。
 
 Linux 控制器只负责编排与作业记录；夸克官方 CLI 与剪映官方 MCP
-（`@capcut/jianying-mcp`）始终运行在装有剪映专业版的 Windows / macOS 节点上，
+（`@capcut/jianying-mcp`）始终运行在装有剪映专业版的 Windows 节点上，
 素材不跨机传输，成片直接回传夸克网盘。
+
+> 已经部署好了？直接看 **[使用说明](docs/usage.md)**：对话示例、13 个工具的参数、
+> 作业状态、排障表都在里面。
 
 ## 特性
 
 - **远程执行**：控制器通过反向 SSH 隧道调用 `qj-worker` 的 HTTP API，节点无需公网 IP。
 - **官方通道**：只代理夸克官方 Skill/CLI 与剪映官方 MCP，不直接读写剪映草稿。
-- **12 个 `qj_*` 工具**：状态、预检、夸克/剪映调用、后台下载批次、发布与续传、任务轮询、作业记录。
+- **13 个 `qj_*` 工具**：状态、预检、夸克/剪映调用、后台下载批次、发布与续传、任务轮询、作业记录。
 - **大文件友好**：后台串行下载（进度/速度/ETA、逐文件重试）、上传断点续传、任务 heartbeat 轮询。
 - **人机协同**：选片、创作简报、导出与回传目录需用户确认；登录、付费、权益确认永不代操作。
 - **安全默认**：worker 只监听回环、Bearer token 鉴权、工具与命令白名单、作业 JSON 原子写入。
@@ -24,9 +27,9 @@ Linux 控制器只负责编排与作业记录；夸克官方 CLI 与剪映官方
 ```mermaid
 flowchart LR
     subgraph C["Linux 控制器"]
-        A["DSH (profile web)"] --> P["dsh-quark-jianying-bridge<br/>12 × qj_* 工具 + job store"]
+        A["DSH (profile web)"] --> P["dsh-quark-jianying-bridge<br/>13 × qj_* 工具 + job store"]
     end
-    subgraph W["Windows / macOS 节点"]
+    subgraph W["Windows 节点"]
         K["qj-worker<br/>127.0.0.1:18080"] --> Q["夸克官方 CLI"]
         K --> J["剪映官方 MCP<br/>(stdio)"]
         J --> JY["剪映专业版"]
@@ -39,17 +42,18 @@ flowchart LR
 ```text
 .
 ├── plugin/                          # DSH 控制器插件 dsh-quark-jianying-bridge
-│   ├── index.js                     # 12 个 qj_* 工具实现
+│   ├── index.js                     # 13 个 qj_* 工具实现
 │   ├── SKILL.md                     # Agent 工作流与交互契约
 │   ├── package.json                 # DSH bundle 清单
 │   └── cordis.patch.yml             # bundle patch
-├── qj-worker/                       # 节点 worker（Windows/macOS）
+├── qj-worker/                       # 节点 worker（Windows）
 │   ├── worker.mjs                   # HTTP API + MCP stdio 客户端
 │   ├── deploy/                      # 脱敏后的服务脚本模板
 │   └── scripts/jianying-mcp-smoke.mjs  # 剪映 MCP 冒烟脚本
 ├── docs/
 │   ├── architecture.md              # 可行性、官方约束与设计
-│   └── deployment.md                # 部署手册
+│   ├── deployment.md                # 部署手册
+│   └── usage.md                     # 使用说明（对话流程、工具、排障）
 ├── .github/workflows/ci.yml         # 语法检查与清单校验
 ├── SECURITY.md
 ├── CHANGELOG.md
@@ -59,7 +63,7 @@ flowchart LR
 ## 前置条件
 
 - **控制器**：Linux（也支持 macOS），Node.js ≥ 20，已安装并运行 DSH。
-- **节点**：Windows 或 macOS，已安装剪映专业版并登录；Node.js ≥ 20；
+- **节点**：Windows，已安装剪映专业版并登录；Node.js ≥ 20；
   夸克网盘官方 Skill/CLI（默认位于 `~/.dsh/skills/quarkclouddrive`）。
 - 控制器到节点无需入站端口：由节点主动建立 SSH 反向隧道。
 
@@ -104,6 +108,20 @@ dsh plugin --profile web add /opt/dsh/plugins/quark-jianying-bridge
 ```
 
 详细步骤见 [docs/deployment.md](docs/deployment.md)。
+
+## 使用
+
+部署完成后，在 DSH 对话里直接用自然语言提需求即可：
+
+```text
+把夸克网盘里的《旅行合集》用剪映剪成一条 30 秒竖屏短片，加字幕、保留原声，成片放回夸克。
+```
+
+Agent 会按 `SKILL.md` 流程调用 `qj_*` 工具：节点检查 → 选片确认 → 创作简报确认 →
+后台下载 → 提交剪映 → 轮询 → 你确认导出 → 回传夸克，并返回草稿名、成片路径与夸克路径。
+
+完整的对话示例、每个工具的参数与返回、作业状态、交互契约和排障表见
+**[使用说明](docs/usage.md)**。
 
 ## 配置
 
@@ -156,6 +174,7 @@ CI 在每次 push 与 PR 时执行同样的检查。
 
 ## 文档
 
+- [使用说明](docs/usage.md)
 - [架构与设计](docs/architecture.md)
 - [部署手册](docs/deployment.md)
 - [插件说明](plugin/README.md) · [worker 说明](qj-worker/README.md)

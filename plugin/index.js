@@ -1,6 +1,6 @@
 // DSH controller plugin for the Quark Drive -> Jianying node pipeline.
 // Runs on the Linux controller. All Quark CLI and Jianying MCP work happens on
-// the Windows/macOS worker node (qj-worker). This plugin only stores jobs and
+// the Windows worker node (qj-worker). This plugin only stores jobs and
 // forwards calls over the reverse SSH tunnel.
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { readFile, writeFile, mkdir, readdir, rename } from 'node:fs/promises';

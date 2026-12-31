@@ -1,7 +1,9 @@
 # qj-worker
 
 把剪映官方 MCP（`@capcut/jianying-mcp`，stdio）封装成一个带 Bearer 鉴权的小型 HTTP API，
-并代理夸克官方 Skill/CLI，供远程控制器调用。只在装有剪映专业版的 Windows / macOS 上运行。
+并代理夸克官方 Skill/CLI，供远程控制器调用。只在装有剪映专业版的 Windows 上运行
+（剪映官方 MCP 也支持 macOS，但本 worker 的默认启动命令与路径面向 Windows，
+在 macOS 上需自行适配）。
 
 ## 启动
 

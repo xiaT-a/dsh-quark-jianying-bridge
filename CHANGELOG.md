@@ -14,7 +14,9 @@ adheres to [Semantic Versioning](https://semver.org/).
   and job CRUD.
 - `SKILL.md` describing the agent workflow, confirmation contract and safety
   boundaries.
-- Windows/macOS worker `qj-worker` (`qj-worker/worker.mjs`): authenticated
+- Usage guide `docs/usage.md`: conversation walkthroughs, per-tool parameters,
+  job stages, troubleshooting and manual verification examples.
+- Windows worker `qj-worker` (`qj-worker/worker.mjs`): authenticated
   HTTP API that wraps the official Quark CLI and the official Jianying MCP
   connector over stdio, with tool/command allowlists and automatic MCP
   restart.

@@ -1,6 +1,6 @@
 // qj-worker: exposes the official Jianying MCP (stdio) as a small authenticated
 // HTTP API so a controller on another machine can drive it. Runs on the same
-// Windows/macOS machine as Jianying Pro.
+// Windows machine as Jianying Pro.
 //
 // Env:
 //   QJ_PORT         default 18080

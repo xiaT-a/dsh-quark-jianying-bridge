@@ -1,6 +1,6 @@
 # 架构与设计
 
-> 部署形态：**Linux 服务器只做控制面；夸克与剪映全部在 Windows / macOS 节点执行**。
+> 部署形态：**Linux 服务器只做控制面；夸克与剪映全部在 Windows 节点执行**。
 > 控制器经反向 SSH 隧道调用节点上的 `qj-worker`，`qj-worker` 同时代理夸克官方 CLI
 > 与剪映官方 MCP（`@capcut/jianying-mcp`）。
 
@@ -12,7 +12,7 @@
 [Linux] DSH + 插件（选片 / 简报 / 队列 / 无头控制）
    │ 反向 SSH 隧道 + Bearer token
    ▼
-[Windows/macOS 节点] qj-worker
+[Windows 节点] qj-worker
    ├─ 夸克官方 CLI：搜索 / 浏览 / 下载 / 上传 / 建目录 / 分享
    └─ 剪映官方 MCP：建稿 / AI 剪辑 / 轮询 / 导出
 ```
@@ -54,7 +54,7 @@
 | 角色 | 运行内容 |
 |---|---|
 | Linux 控制面 | DSH（profile `web`，回环端口）+ 插件、作业库；**不登夸克、不存素材、不跑剪映** |
-| Windows/macOS 节点 | 夸克官方 Skill/CLI + 剪映专业版 + 官方 MCP + `qj-worker` |
+| Windows 节点 | 夸克官方 Skill/CLI + 剪映专业版 + 官方 MCP + `qj-worker` |
 
 连接：节点主动建立反向隧道。
 

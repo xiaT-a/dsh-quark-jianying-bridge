@@ -1,6 +1,6 @@
 # dsh-quark-jianying-bridge
 
-DSH 控制器插件：在 Linux 上编排，通过 `qj-worker` 远程驱动 Windows / macOS 节点上的
+DSH 控制器插件：在 Linux 上编排，通过 `qj-worker` 远程驱动 Windows 节点上的
 夸克官方 CLI 和剪映官方 MCP（`@capcut/jianying-mcp`）。
 
 ## 安装（Linux profile）

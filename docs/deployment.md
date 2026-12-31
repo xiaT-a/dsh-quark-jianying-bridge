@@ -1,11 +1,11 @@
-# 部署手册：Linux 控制面 + Windows/macOS 执行节点
+# 部署手册：Linux 控制面 + Windows 执行节点
 
 ## 1. 角色
 
 | 角色 | 要求 |
 |---|---|
 | Linux 控制面 | Node.js ≥ 20，DSH 已安装并以 `dsh web --host 127.0.0.1 --port <port>` 运行（profile 示例 `web`）；**不需要夸克登录、不存素材** |
-| Windows / macOS 节点 | 剪映专业版已安装并登录；官方 MCP（`@capcut/jianying-mcp`）；夸克官方 Skill/CLI（已授权）；Node.js ≥ 20；`qj-worker` |
+| Windows 节点 | 剪映专业版已安装并登录；官方 MCP（`@capcut/jianying-mcp`）；夸克官方 Skill/CLI（已授权）；Node.js ≥ 20；`qj-worker` |
 
 ## 2. 网络：节点主动外连
 
@@ -28,7 +28,7 @@ curl -s http://127.0.0.1:18080/v1/health
 
 应返回 `{"ok": true, "mcp": {...}, "toolCount": ...}`。
 
-## 3. 节点（Windows / macOS）
+## 3. 节点（Windows）
 
 ```powershell
 cd qj-worker
